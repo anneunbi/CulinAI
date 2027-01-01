@@ -74,6 +74,15 @@ describe('starting an AI run', () => {
     expect((await call(startRecipe, { ingredients: ['Eggs'] })).status).toBe(201);
   });
 
+  it('says why Replicate refused', async () => {
+    for (const [status, code] of [[401, 'token-refused'], [402, 'no-credit'], [422, 'request-refused'], [500, 'unreachable']]) {
+      api.create.mockRejectedValue(Object.assign(new Error('refused'), { response: { status } }));
+      const answer = await call(startRecipe, { ingredients: ['Eggs'] });
+      expect(answer).toMatchObject({ status: 502, body: { code } });
+      expect(answer.body).not.toHaveProperty('detail');
+    }
+  });
+
   it('only makes pictures of recipes it wrote', async () => {
     api.get.mockResolvedValue(recipeRun());
     expect((await call(startPicture, { recipeJob: ID, title: 'A car' })).status).toBe(201);
@@ -94,6 +103,12 @@ describe('checking an AI run', () => {
     for (const status of ['failed', 'canceled', 'aborted']) expect((await check({ status })).body).toEqual({ status: 'failed' });
     expect((await check({ output: ['{"title": "Cut o'] })).body).toEqual({ status: 'unreadable' });
     expect((await check({})).body).toMatchObject({ status: 'done', result: { title: 'Omelet', ingredients: [{ source: 'fridge' }] } });
+  });
+  it('tells an unknown run from a refused token', async () => {
+    api.get.mockRejectedValue(Object.assign(new Error('x'), { response: { status: 404 } }));
+    expect((await call(job, undefined, { method: 'GET', query: { id: ID } })).status).toBe(404);
+    api.get.mockRejectedValue(Object.assign(new Error('x'), { response: { status: 401 } }));
+    expect((await call(job, undefined, { method: 'GET', query: { id: ID } })).body).toMatchObject({ code: 'token-refused' });
   });
   it('hides runs from other projects and cancels running ones', async () => {
     expect((await check({ model: 'someone/else' })).status).toBe(404);

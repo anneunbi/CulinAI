@@ -1,5 +1,6 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
 import { jobKind, pictureUrl, readIngredients, readRecipe, replicate } from '../../../../server/ai';
+import { answerProblem, replicateStatus } from '../../../../server/problem';
 import { jobId } from '../../../../server/start';
 
 /** GET reports on an AI run. DELETE cancels it, so a visitor who leaves stops the spending too. */
@@ -35,7 +36,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     }
     return res.status(200).json({ status: 'done', result });
   } catch (error) {
-    console.error('Could not check an AI run:', error);
-    return res.status(502).json({ error: 'CulinAI can’t reach its AI right now. Please try again in a moment.' });
+    if (replicateStatus(error) === 404) return res.status(404).json({ error: 'Unknown job.' });
+    return answerProblem(res, 'Checking an AI run', error);
   }
 }

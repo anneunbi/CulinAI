@@ -1,5 +1,6 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
 import type { Prediction } from 'replicate';
+import { answerProblem } from './problem';
 import { siteIsBusy, visitor, visitorIsOver } from './limits';
 
 const fromThisSite = (req: NextApiRequest) => {
@@ -41,8 +42,7 @@ export function startRoute(prepare: (body: Record<string, unknown>) => Promise<(
       return res.status(201).json({ id: prediction.id });
     } catch (error) {
       if (error instanceof Refusal) return res.status(error.status).json({ error: error.message });
-      console.error('Could not start an AI run:', error);
-      return res.status(502).json({ error: 'CulinAI can’t reach its AI right now. Please try again in a moment.' });
+      return answerProblem(res, 'Starting an AI run', error);
     }
   };
 }
