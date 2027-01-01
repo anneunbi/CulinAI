@@ -69,6 +69,12 @@ export default function Home() {
     if (data) await read(data);
   };
 
+  // A list already on screen stays unless a new photo is picked.
+  const uploadPhoto = () => {
+    window.scrollTo({ top: 0 });
+    if (!stage) fileInput.current?.click();
+  };
+
   const write = () =>
     run('writing', async (signal) => {
       const untouched = from === 'sample' && JSON.stringify(chosen) === JSON.stringify(SAMPLE_INGREDIENTS);
@@ -207,7 +213,7 @@ export default function Home() {
   }
 
   return (
-    <Layout title="CulinAI: what can I cook with what I have?" seamless>
+    <Layout title="CulinAI: what can I cook with what I have?" seamless onUploadPhoto={uploadPhoto}>
       <Head>
         <meta name="description" content="Take a photo of your fridge. CulinAI spots the ingredients and writes a recipe around them." />
       </Head>

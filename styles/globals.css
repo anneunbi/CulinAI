@@ -3,6 +3,10 @@
 @tailwind utilities;
 
 @layer base {
+  html {
+    /* Keeps what you jump or tab to clear of the menu. */
+    scroll-padding-top: 88px;
+  }
   body {
     @apply bg-white font-sans text-leaf;
     line-height: 1.45;
