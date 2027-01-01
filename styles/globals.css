@@ -4,6 +4,8 @@
 
 @layer base {
   html {
+    /* Seen when the page is pulled past its top. */
+    @apply bg-lime;
     /* Keeps what you jump or tab to clear of the menu. */
     scroll-padding-top: 88px;
   }
@@ -55,6 +57,9 @@
 }
 
 @media print {
+  html {
+    background: none;
+  }
   .no-print {
     display: none !important;
   }

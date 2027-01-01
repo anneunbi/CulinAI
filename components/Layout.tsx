@@ -43,13 +43,15 @@ export default function Layout({ title, banner, seamless, onUploadPhoto, childre
   const scrolled = useScrolled();
   const toBuy = useStore()?.shopping.filter((item) => !item.done).length ?? 0;
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="relative flex min-h-screen flex-col">
       <Head>
         <title>{title}</title>
       </Head>
+      {/* Lime behind the menu's place at the top, so no white shows while the menu changes size. */}
+      <div aria-hidden className="no-print absolute inset-x-0 top-0 h-20 bg-lime sm:h-[116px]" />
       {/* The outer box keeps its height, so the page doesn't jump when the menu inside it shrinks. */}
       <header className="no-print pointer-events-none sticky top-0 z-30 h-20 sm:h-[116px]">
-        <div className={`pointer-events-auto bg-lime motion-safe:transition-shadow ${scrolled ? 'shadow-[0_6px_16px_-6px_rgba(15,77,34,0.22)]' : ''}`}>
+        <div className="pointer-events-auto bg-lime/80 backdrop-blur-md">
           <div className={`wrap flex items-center justify-between gap-x-3 motion-safe:transition-[height] motion-safe:duration-200 sm:gap-x-8 ${scrolled ? 'h-14 sm:h-[72px]' : 'h-20 sm:h-[116px]'}`}>
             <Link href="/" aria-label="CulinAI home" className="block shrink-0">
               <Image src="/CulinAI-logo.png" alt="CulinAI" width={120} height={84} priority className={`w-auto motion-safe:transition-[height] motion-safe:duration-200 ${scrolled ? 'h-9 sm:h-14' : 'h-12 sm:h-[84px]'}`} />
