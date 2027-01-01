@@ -49,7 +49,7 @@ export default function Layout({ title, banner, seamless, onUploadPhoto, childre
       </Head>
       {/* The outer box keeps its height, so the page doesn't jump when the menu inside it shrinks. */}
       <header className="no-print pointer-events-none sticky top-0 z-30 h-20 sm:h-[116px]">
-        <div className={`pointer-events-auto bg-lime motion-safe:transition-shadow ${scrolled ? 'shadow-[0_4px_0_#0F4D22]' : ''}`}>
+        <div className={`pointer-events-auto bg-lime motion-safe:transition-shadow ${scrolled ? 'shadow-[0_6px_16px_-6px_rgba(15,77,34,0.22)]' : ''}`}>
           <div className={`wrap flex items-center justify-between gap-x-3 motion-safe:transition-[height] motion-safe:duration-200 sm:gap-x-8 ${scrolled ? 'h-14 sm:h-[72px]' : 'h-20 sm:h-[116px]'}`}>
             <Link href="/" aria-label="CulinAI home" className="block shrink-0">
               <Image src="/CulinAI-logo.png" alt="CulinAI" width={120} height={84} priority className={`w-auto motion-safe:transition-[height] motion-safe:duration-200 ${scrolled ? 'h-9 sm:h-14' : 'h-12 sm:h-[84px]'}`} />
