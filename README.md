@@ -48,7 +48,7 @@ https://github.com/user-attachments/assets/5434a5c6-a962-4746-9ee1-0c0ed4d7aa8c
 ### **Backend & AI**
 
 - **Replicate API** - Runs every AI model, with one API token
-- **GPT-5** (`openai/gpt-5-structured`) - Spots ingredients and writes recipes in a fixed format
+- **GPT-5.6 Luna** (`openai/gpt-5.6-luna`) - Spots ingredients and writes recipes
 - **FLUX schnell** (`black-forest-labs/flux-schnell`) - Makes the recipe pictures
 - **Next.js API Routes** - Keep the prompts, limits and API token on the server
 
@@ -104,7 +104,7 @@ Optional settings:
 
 | Variable | Default | What it does |
 | --- | --- | --- |
-| `CULINAI_TEXT_MODEL` | `gpt-5` | Which GPT-5 writes the recipes. `gpt-5-nano` is cheaper and weaker. |
+| `CULINAI_TEXT_MODEL` | `openai/gpt-5.6-luna` | The Replicate model that reads photos and writes recipes. `openai/gpt-5.6-terra` is stronger and costs about twelve times as much. |
 | `CULINAI_HOURLY_LIMIT` | `60` | Most AI runs per hour on your Replicate account, up to 100. A recipe from a photo takes three. |
 | `CULINAI_VISITOR_LIMIT` | `20` | Most AI runs per visitor in ten minutes. Approximate, because each server counts separately. |
 
@@ -190,7 +190,7 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 - **Replicate** for providing powerful AI models
 - **Next.js** team for the excellent framework
 - **Tailwind CSS** for the utility-first CSS approach
-- **OpenAI** for GPT-5
+- **OpenAI** for GPT-5.6
 - **Black Forest Labs** for FLUX
 - **Tech@NYU** (Leia Yun, Phoebe Huang, Ann Lee, Ryan Kawahara (Tutor)) for initial project ideation & mentorship support!
 

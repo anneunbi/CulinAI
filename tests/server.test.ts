@@ -9,7 +9,7 @@ import job from '../pages/api/jobs/[id]/index';
 import startIngredients from '../pages/api/start/ingredients';
 import startPicture from '../pages/api/start/picture';
 import startRecipe from '../pages/api/start/recipe';
-import { pictureUrl, readRecipe, recipePrompt, replyObject } from '../server/ai';
+import { RECIPE_RULES, pictureUrl, readRecipe, recipePrompt, replyObject } from '../server/ai';
 import { DEFAULT_PREFERENCES } from '../lib/recipe';
 
 type Handler = (req: NextApiRequest, res: NextApiResponse) => unknown;
@@ -26,9 +26,9 @@ async function call(handler: Handler, body: unknown, { headers = {}, ...rest }: 
 const ID = 'abcdefghij1234567890';
 const recipeRun = (over: object = {}) => ({
   id: ID,
-  model: 'openai/gpt-5-structured',
+  model: 'openai/gpt-5.6-luna',
   status: 'succeeded',
-  input: { prompt: recipePrompt(['Eggs'], DEFAULT_PREFERENCES, []), json_schema: { format: { name: 'recipe' } } },
+  input: { prompt: recipePrompt(['Eggs'], DEFAULT_PREFERENCES, []), system_prompt: RECIPE_RULES },
   output: { json_output: { title: 'Omelet', minutes: 10, servings: 2, difficulty: 1, ingredients: [{ name: 'eggs', amount: 4, unit: '', note: '', fridge_item: 'Eggs', is_staple: false }], steps: [{ label: 'Fry', text: 'Fry the eggs.', timer_seconds: 0, uses: ['eggs'] }], leftover_tip: '' } },
   ...over,
 }) as unknown as Prediction;
@@ -109,6 +109,9 @@ describe('checking an AI run', () => {
     expect((await call(job, undefined, { method: 'GET', query: { id: ID } })).status).toBe(404);
     api.get.mockRejectedValue(Object.assign(new Error('x'), { response: { status: 401 } }));
     expect((await call(job, undefined, { method: 'GET', query: { id: ID } })).body).toMatchObject({ code: 'token-refused' });
+  });
+  it('hides runs that used the same model for something else', async () => {
+    expect((await check({ input: { prompt: 'my diary', system_prompt: 'Summarize' } })).status).toBe(404);
   });
   it('hides runs from other projects and cancels running ones', async () => {
     expect((await check({ model: 'someone/else' })).status).toBe(404);
