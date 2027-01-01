@@ -158,10 +158,13 @@ export function readRecipe(prediction: Prediction): RecipeContent | null {
   return recipeFromReply(replyObject(prediction.output, 'steps'), available);
 }
 
+/**
+ * Where a finished picture can be fetched. The address comes from Replicate's own
+ * API and its host varies (replicate.delivery, or the storage of a partner), so
+ * only the protocol is checked here; the picture route checks what comes back.
+ */
 export function pictureUrl(prediction: Prediction): string | null {
   const first: unknown = Array.isArray(prediction.output) ? prediction.output[0] : prediction.output;
   if (typeof first !== 'string' || !URL.canParse(first)) return null;
-  const url = new URL(first);
-  const ours = url.hostname === 'replicate.delivery' || url.hostname.endsWith('.replicate.delivery');
-  return url.protocol === 'https:' && ours ? first : null;
+  return new URL(first).protocol === 'https:' ? first : null;
 }

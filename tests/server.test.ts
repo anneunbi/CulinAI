@@ -130,8 +130,10 @@ describe('reading replies', () => {
   it('trusts the prompt, not the reply, for what is in the fridge', () => {
     expect(readRecipe(recipeRun({ input: { prompt: 'odd' } }))?.ingredients[0].source).toBe('buy');
   });
-  it('only fetches pictures from Replicate', () => {
+  it('finds the picture wherever Replicate keeps it', () => {
     expect(pictureUrl({ output: ['https://x.replicate.delivery/a.jpg'] } as Prediction)).toBeTruthy();
-    expect(pictureUrl({ output: ['https://replicate.delivery.evil.test/a.jpg'] } as Prediction)).toBeNull();
+    expect(pictureUrl({ output: 'https://outputs.abc.r2.cloudflarestorage.com/a?X-Amz-Expires=86400' } as Prediction)).toBeTruthy();
+    expect(pictureUrl({ output: ['http://x.test/a.jpg'] } as Prediction)).toBeNull();
+    expect(pictureUrl({ output: null } as unknown as Prediction)).toBeNull();
   });
 });
