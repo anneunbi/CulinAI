@@ -1,0 +1,41 @@
+import type { NextApiRequest, NextApiResponse } from 'next';
+import { jobKind, pictureUrl, readIngredients, readRecipe, replicate } from '../../../../server/ai';
+import { jobId } from '../../../../server/start';
+
+/** GET reports on an AI run. DELETE cancels it, so a visitor who leaves stops the spending too. */
+export default async function handler(req: NextApiRequest, res: NextApiResponse) {
+  res.setHeader('Cache-Control', 'no-store');
+  if (req.method !== 'GET' && req.method !== 'DELETE') {
+    res.setHeader('Allow', 'GET, DELETE');
+    return res.status(405).json({ error: 'Method not allowed' });
+  }
+  const id = jobId(req.query.id);
+  if (!id) return res.status(400).json({ error: 'Unknown job.' });
+
+  try {
+    const prediction = await replicate().predictions.get(id);
+    const kind = jobKind(prediction);
+    if (!kind) return res.status(404).json({ error: 'Unknown job.' });
+
+    if (req.method === 'DELETE') {
+      if (prediction.status === 'starting' || prediction.status === 'processing') await replicate().predictions.cancel(id);
+      return res.status(204).end();
+    }
+    if (prediction.status === 'starting' || prediction.status === 'processing') return res.status(200).json({ status: 'working' });
+    if (prediction.status !== 'succeeded') {
+      console.error(`AI run ${id} (${kind}) ended as ${prediction.status}:`, prediction.error);
+      return res.status(200).json({ status: 'failed' });
+    }
+
+    const result =
+      kind === 'ingredients' ? readIngredients(prediction) : kind === 'recipe' ? readRecipe(prediction) : pictureUrl(prediction) && true;
+    if (!result) {
+      console.error(`AI run ${id} (${kind}) gave a reply we can't read`);
+      return res.status(200).json({ status: 'unreadable' });
+    }
+    return res.status(200).json({ status: 'done', result });
+  } catch (error) {
+    console.error('Could not check an AI run:', error);
+    return res.status(502).json({ error: 'CulinAI can’t reach its AI right now. Please try again in a moment.' });
+  }
+}

@@ -1,6 +1,6 @@
 # 🍳 CulinAI - AI-Powered Recipe Generator
 
-[![Next.js](https://img.shields.io/badge/Next.js-14.2.32-black?style=for-the-badge&logo=next.js)](https://nextjs.org/)
+[![Next.js](https://img.shields.io/badge/Next.js-15.5.31-black?style=for-the-badge&logo=next.js)](https://nextjs.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.9.2-blue?style=for-the-badge&logo=typescript)](https://www.typescriptlang.org/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3.3.5-38B2AC?style=for-the-badge&logo=tailwind-css)](https://tailwindcss.com/)
 [![Replicate](https://img.shields.io/badge/Replicate-AI-FF6B6B?style=for-the-badge)](https://replicate.com/)
@@ -13,12 +13,12 @@ CulinAI is an intelligent web application that transforms your available ingredi
 
 ### ✨ Key Features
 
-- **Smart Image Analysis** - AI-powered ingredient detection from photos
-- **Personalized Recipes** - Custom recipes based on your available ingredients
-- **AI-Generated Visuals** - Beautiful recipe images created by Stable Diffusion
-- **Modern Web Interface** - Responsive design that works on all devices
-- **Real-time Processing** - Instant recipe generation with live updates
-- **Zero Food Waste** - Make the most of what you already have
+- **Fridge photo or typed list** - Photos of any size are shrunk in the browser, and you can correct what the AI spotted
+- **Recipes around what you have** - With diet, allergy, time, cuisine and serving choices
+- **Step-by-step cooking** - One large step at a time, with timers and the screen kept on
+- **Have and need to buy** - Missing ingredients go to a shopping list with one tap
+- **Saved recipes** - Kept in your browser, with their pictures, and no account needed
+- **Share and print** - A share link carries the whole recipe
 
 ## 🎯 Perfect For
 
@@ -32,7 +32,7 @@ CulinAI is an intelligent web application that transforms your available ingredi
 
 https://github.com/user-attachments/assets/5434a5c6-a962-4746-9ee1-0c0ed4d7aa8c
 
-**🌐 Production Site**: [Deployed on Vercel](https://culin-9abbfl6u5-anneunbis-projects.vercel.app/)
+**🌐 Production Site**: [Deployed on Vercel](https://culinai.vercel.app/)
 
 **💻 Local Development**: `http://localhost:3000`
 
@@ -40,17 +40,17 @@ https://github.com/user-attachments/assets/5434a5c6-a962-4746-9ee1-0c0ed4d7aa8c
 
 ### **Frontend**
 
-- **Next.js 14.2.32** - React framework with server-side rendering
+- **Next.js 15.5.31** - React framework with server-side rendering
 - **TypeScript 5.9.2** - Type-safe JavaScript development
 - **Tailwind CSS 3.3.5** - Utility-first CSS framework
 - **React 18.2.0** - Modern React with hooks and concurrent features
 
 ### **Backend & AI**
 
-- **Replicate API** - LLaVa model for ingredient detection
-- **Stable Diffusion** - AI-generated recipe images
-- **Next.js API Routes** - Serverless backend functions
-- **Node.js** - JavaScript runtime environment
+- **Replicate API** - Runs every AI model, with one API token
+- **GPT-5** (`openai/gpt-5-structured`) - Spots ingredients and writes recipes in a fixed format
+- **FLUX schnell** (`black-forest-labs/flux-schnell`) - Makes the recipe pictures
+- **Next.js API Routes** - Keep the prompts, limits and API token on the server
 
 ### **Development Tools**
 
@@ -62,21 +62,13 @@ https://github.com/user-attachments/assets/5434a5c6-a962-4746-9ee1-0c0ed4d7aa8c
 
 ```
 CulinAI/
-├── 📁 pages/                    # Next.js pages and API routes
-│   ├── 📄 index.tsx            # Main application interface
-│   ├── 📄 _app.tsx             # App wrapper and global styles
-│   └── 📁 api/                 # Backend API endpoints
-│       ├── 📁 predictions/     # Recipe generation API
-│       └── 📁 image_predictions/ # Image processing API
-├── 📁 public/                  # Static assets
-│   └── 🖼️ CulinAI-logo.png    # Application logo
-├── 📁 styles/                  # Global CSS and fonts
-│   └── 📄 globals.css         # Tailwind CSS and custom styles
-├── 📄 package.json             # Dependencies and scripts
-├── 📄 tsconfig.json            # TypeScript configuration
-├── 📄 tailwind.config.js       # Tailwind CSS configuration
-├── 📄 vercel.json              # Vercel deployment configuration
-└── 📄 .env.local               # Environment variables (not in repo)
+├── 📁 pages/            # Home, recipe, cook, saved, shopping and privacy pages
+│   └── 📁 api/          # start/* begins an AI run, jobs/* reports on it
+├── 📁 components/       # Shared pieces of the interface
+├── 📁 lib/              # Recipe format, browser storage, timers, share links
+├── 📁 server/           # AI prompts and usage limits
+├── 📁 tests/            # Unit tests
+└── 📁 public/food/      # Ingredient drawings
 ```
 
 ## 🚀 Quick Start
@@ -107,6 +99,14 @@ Create a `.env.local` file in the root directory:
 ```env
 REPLICATE_API_TOKEN=your_replicate_api_token_here
 ```
+
+Optional settings:
+
+| Variable | Default | What it does |
+| --- | --- | --- |
+| `CULINAI_TEXT_MODEL` | `gpt-5` | Which GPT-5 writes the recipes. `gpt-5-nano` is cheaper and weaker. |
+| `CULINAI_HOURLY_LIMIT` | `60` | Most AI runs per hour on your Replicate account, up to 100. A recipe from a photo takes three. |
+| `CULINAI_VISITOR_LIMIT` | `20` | Most AI runs per visitor in ten minutes. Approximate, because each server counts separately. |
 
 ### **4. Run Development Server**
 
@@ -139,29 +139,29 @@ npm start
 
 ## 🔧 API Endpoints
 
-### **Recipe Generation**
+Starting a run (each is limited per visitor and per hour, and takes no prompt):
 
-- **POST** `/api/predictions` - Generate recipes from ingredients
-- **GET** `/api/predictions/[id]` - Get prediction status and results
+- **POST** `/api/start/ingredients` - `{ image }`, a data URL
+- **POST** `/api/start/recipe` - `{ ingredients, preferences, notThese }`
+- **POST** `/api/start/picture` - `{ recipeJob }`, the id of a finished recipe run
 
-### **Image Processing**
+Following it:
 
-- **POST** `/api/image_predictions` - Process and analyze food images
-- **GET** `/api/image_predictions/[id]` - Get image processing results
+- **GET** `/api/jobs/[id]` - Status, and the result when done
+- **DELETE** `/api/jobs/[id]` - Cancel it
+- **GET** `/api/jobs/[id]/picture` - The finished picture
 
 ## 🎨 Customization
 
 ### **Styling**
 
-- **Colors**: Modify Tailwind CSS classes in components
-- **Fonts**: Update font imports in `styles/globals.css`
-- **Layout**: Adjust component structure in `pages/index.tsx`
+- **Colors and font**: `tailwind.config.js`
+- **Ingredient drawings**: add an SVG to `public/food/` and a line to `lib/food-art.ts`
 
 ### **AI Models**
 
-- **Ingredient Detection**: Update LLaVa model version in API routes
-- **Image Generation**: Modify Stable Diffusion parameters
-- **Recipe Logic**: Customize AI prompts for different cuisines
+- **Models and prompts**: `server/ai.ts`
+- **Recipe format**: `lib/recipe.ts`
 
 ## 🤝 Contributing
 
@@ -190,8 +190,8 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 - **Replicate** for providing powerful AI models
 - **Next.js** team for the excellent framework
 - **Tailwind CSS** for the utility-first CSS approach
-- **OpenAI** for the LLaVa model
-- **Stability AI** for Stable Diffusion
+- **OpenAI** for GPT-5
+- **Black Forest Labs** for FLUX
 - **Tech@NYU** (Leia Yun, Phoebe Huang, Ann Lee, Ryan Kawahara (Tutor)) for initial project ideation & mentorship support!
 
 ## 📞 Support
@@ -202,13 +202,11 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ## 🔮 Roadmap
 
-- [ ] **User Accounts** - Save favorite recipes and preferences
-- [ ] **Recipe Categories** - Filter by cuisine, difficulty, and dietary restrictions
+- [ ] **User Accounts** - Saved recipes on every device
 - [ ] **Social Features** - Share recipes and cooking experiences
 - [ ] **Mobile App** - Native iOS and Android applications
 - [ ] **Voice Commands** - Hands-free recipe navigation
 - [ ] **Nutritional Information** - Detailed nutritional analysis
-- [ ] **Shopping Lists** - Generate shopping lists for missing ingredients
 
 ---
 
