@@ -31,8 +31,9 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     const result =
       kind === 'ingredients' ? readIngredients(prediction) : kind === 'recipe' ? readRecipe(prediction) : pictureUrl(prediction) && true;
     if (!result) {
-      console.error(`AI run ${id} (${kind}) gave a reply we can't read`);
-      return res.status(200).json({ status: 'unreadable' });
+      const sample = JSON.stringify(prediction.output ?? null).slice(0, 300);
+      console.error(`AI run ${id} (${kind}) gave a reply we can't read:`, sample);
+      return res.status(200).json({ status: 'unreadable', ...(process.env.VERCEL_ENV === 'preview' && { detail: sample }) });
     }
     return res.status(200).json({ status: 'done', result });
   } catch (error) {
